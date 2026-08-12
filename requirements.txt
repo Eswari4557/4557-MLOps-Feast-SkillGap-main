@@ -1,0 +1,5 @@
+feast == 0.61.0
+pandas == 2.2.2
+pyarrow == 17.0.0
+scikit-learn == 1.5.2
+openpyxl == 3.1.5

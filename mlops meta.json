@@ -1,0 +1,159 @@
+{
+    "project": {
+        "name": "Curriculum-Industry Skill Gap Feature Store Using Feast",
+        "project_id": "skill_gap_feast",
+        "type": "MLOps",
+        "framework": "Feast",
+        "environment": "Google Colab",
+        "repository_name": "231FA04001-MLOps-Feast-SkillGap"
+    },
+    "student": {
+        "name": "SAI KARTHIK REDDY SAVANAM",
+        "register_number": "231FA04001",
+        "section": "Sec-16"
+    },
+    "dataset": {
+        "source_file": "mlops skillgap dataset.xlsx",
+        "records": 5000,
+        "original_columns": 12,
+        "feature_file": "skill_gap_features.parquet",
+        "entity": "student",
+        "entity_key": "REG NUMBER"
+    },
+    "feature_engineering": {
+        "features": [
+            {
+                "name": "Skill Gap",
+                "formula": "Required Skill Level - Student Skill Level"
+            },
+            {
+                "name": "Industry Relevance Score",
+                "formula": "(Industry Importance + Job Demand + Future Demand) / 3"
+            },
+            {
+                "name": "Learning Exposure Score",
+                "formula": "(Curriculum Coverage + Practical Exposure) / 2"
+            }
+        ]
+    },
+    "feast": {
+        "project": "skill_gap_feast",
+        "entity": {
+            "name": "student",
+            "join_key": "REG NUMBER"
+        },
+        "data_source": {
+            "type": "FileSource",
+            "path": "data/skill_gap_features.parquet",
+            "timestamp_field": "event_timestamp"
+        },
+        "feature_view": {
+            "name": "student_skill_gap_features",
+            "features": [
+                "Student Skill Level",
+                "Required Skill Level",
+                "Skill Gap",
+                "Industry Relevance Score",
+                "Learning Exposure Score",
+                "Project Experience"
+            ]
+        },
+        "registration": {
+            "command": "feast apply",
+            "status": "completed"
+        },
+        "offline_store": {
+            "type": "Parquet",
+            "purpose": "Historical feature storage and model training"
+        },
+        "online_store": {
+            "type": "SQLite",
+            "purpose": "Online feature retrieval"
+        },
+        "materialization": {
+            "status": "completed"
+        }
+    },
+    "machine_learning": {
+        "model": "RandomForestRegressor",
+        "target": "Required Skill Level",
+        "input_features": [
+            "Student Skill Level",
+            "Skill Gap",
+            "Industry Relevance Score",
+            "Learning Exposure Score",
+            "Project Experience"
+        ],
+        "train_test_split": {
+            "training_percentage": 80,
+            "testing_percentage": 20
+        },
+        "evaluation": {
+            "MAE": 0.0,
+            "MSE": 0.0,
+            "R2": 1.0
+        }
+    },
+    "retrieval": {
+        "historical": {
+            "method": "get_historical_features",
+            "status": "completed"
+        },
+        "online": {
+            "method": "get_online_features",
+            "status": "completed"
+        }
+    },
+    "pipeline": [
+        "Original Excel Dataset",
+        "Data Loading",
+        "Data Validation",
+        "Feature Engineering",
+        "Parquet Feature Dataset",
+        "Feast FileSource",
+        "Feast Entity",
+        "Feast FeatureView",
+        "feast apply",
+        "Historical Feature Retrieval",
+        "ML Model Training",
+        "Model Evaluation",
+        "Feature Materialization",
+        "SQLite Online Store",
+        "Online Feature Retrieval",
+        "Final Prediction"
+    ],
+    "technologies": [
+        "Python",
+        "Pandas",
+        "PyArrow",
+        "Scikit-learn",
+        "Feast",
+        "Parquet",
+        "SQLite",
+        "Google Colab",
+        "GitHub"
+    ],
+    "files": [
+        "feature_store.yaml",
+        "features.py",
+        "__init__.py",
+        "README.md",
+        "requirements.txt",
+        "pipeline documentation.txt",
+        "skill_gap_features.parquet",
+        "MLOps_Feast_SkillGap.ipynb"
+    ],
+    "status": {
+        "feature_engineering": "completed",
+        "feast_entity": "completed",
+        "feast_data_source": "completed",
+        "feature_view": "completed",
+        "feast_apply": "completed",
+        "historical_retrieval": "completed",
+        "model_training": "completed",
+        "model_evaluation": "completed",
+        "materialization": "completed",
+        "online_retrieval": "completed",
+        "final_prediction": "completed"
+    }
+}

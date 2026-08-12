@@ -1,0 +1,420 @@
+
+PIPELINE DOCUMENTATION
+
+Curriculum-Industry Skill Gap Feature Store Using Feast
+========================================================
+
+
+1. PROJECT OVERVIEW
+-------------------
+
+This project converts a curriculum-industry skill-gap dataset into a Feast-based
+feature store. The pipeline performs feature engineering, creates a Feast entity
+and FeatureView, registers the feature store, retrieves historical features for
+machine-learning training, materializes features into an online store, retrieves
+online features, and uses them for final prediction.
+
+
+2. INPUT DATASET
+----------------
+
+The original dataset is an Excel file containing 5,000 records and 12 columns.
+
+Original Dataset Columns:
+
+1. REG NUMBER
+2. Graduation Year
+3. Skill Name
+4. Skill Category
+5. Curriculum Coverage
+6. Practical Exposure
+7. Student Skill Level
+8. Project Experience
+9. Industry Importance
+10. Job Demand
+11. Future Demand
+12. Required Skill Level
+
+
+3. DATA PREPROCESSING
+---------------------
+
+The Excel dataset was loaded using Pandas.
+
+The dataset was checked for:
+
+- Dataset shape
+- Column names
+- Missing values
+- Duplicate records
+- Data types
+- Basic statistical information
+
+The processed dataset was then used for feature engineering.
+
+
+4. FEATURE ENGINEERING
+----------------------
+
+Three engineered features were created.
+
+
+4.1 Skill Gap
+
+Skill Gap represents the difference between the industry-required skill level
+and the student's current skill level.
+
+Formula:
+
+Skill Gap = Required Skill Level - Student Skill Level
+
+Example:
+
+Required Skill Level = 5
+Student Skill Level = 3
+
+Skill Gap = 5 - 3 = 2
+
+
+4.2 Industry Relevance Score
+
+Industry Relevance Score combines:
+
+- Industry Importance
+- Job Demand
+- Future Demand
+
+Formula:
+
+Industry Relevance Score =
+(Industry Importance + Job Demand + Future Demand) / 3
+
+
+4.3 Learning Exposure Score
+
+Learning Exposure Score combines:
+
+- Curriculum Coverage
+- Practical Exposure
+
+Formula:
+
+Learning Exposure Score =
+(Curriculum Coverage + Practical Exposure) / 2
+
+
+5. FEATURE DATASET
+------------------
+
+The engineered feature dataset was saved as:
+
+skill_gap_features.parquet
+
+The Parquet file is used as the offline data source for Feast.
+
+
+6. FEAST PROJECT
+----------------
+
+Project Name:
+
+skill_gap_feast
+
+
+7. FEAST ENTITY
+---------------
+
+Entity Name:
+
+student
+
+Entity Join Key:
+
+REG NUMBER
+
+REG NUMBER uniquely identifies each student and is used by Feast to retrieve
+features for an individual student.
+
+
+8. FEAST DATA SOURCE
+--------------------
+
+Data Source:
+
+skill_gap_features.parquet
+
+The Feast FileSource reads the engineered Parquet dataset.
+
+Timestamp Field:
+
+event_timestamp
+
+
+9. FEAST FEATUREVIEW
+--------------------
+
+FeatureView Name:
+
+student_skill_gap_features
+
+Features stored in the FeatureView:
+
+- Student Skill Level
+- Required Skill Level
+- Skill Gap
+- Industry Relevance Score
+- Learning Exposure Score
+- Project Experience
+
+
+10. FEAST REGISTRATION
+---------------------
+
+The Feast repository was registered using:
+
+feast apply
+
+The command successfully registered:
+
+- Project: skill_gap_feast
+- Entity: student
+- FeatureView: student_skill_gap_features
+
+A SQLite online feature table was also created.
+
+
+11. HISTORICAL FEATURE RETRIEVAL
+-------------------------------
+
+Historical features were retrieved using:
+
+get_historical_features()
+
+The historical feature dataset contains:
+
+- REG NUMBER
+- event_timestamp
+- Student Skill Level
+- Required Skill Level
+- Skill Gap
+- Industry Relevance Score
+- Learning Exposure Score
+- Project Experience
+
+The historical features were used as input for machine-learning model training.
+
+
+12. MACHINE LEARNING MODEL
+--------------------------
+
+Model Used:
+
+Random Forest Regressor
+
+Target:
+
+Required Skill Level
+
+Input Features:
+
+- Student Skill Level
+- Skill Gap
+- Industry Relevance Score
+- Learning Exposure Score
+- Project Experience
+
+The dataset was divided into:
+
+- 80% training data
+- 20% testing data
+
+
+13. MODEL EVALUATION
+--------------------
+
+Evaluation Metrics:
+
+- Mean Absolute Error (MAE)
+- Mean Squared Error (MSE)
+- R2 Score
+
+Obtained Results:
+
+MAE = 0.0
+MSE = 0.0
+R2 Score = 1.0
+
+Note:
+
+The perfect score is influenced by the feature construction because Skill Gap
+is derived directly from Required Skill Level and Student Skill Level.
+Therefore, this result demonstrates the working pipeline but should not be
+interpreted as evidence of strong real-world generalization.
+
+
+14. MATERIALIZATION
+-------------------
+
+Materialization transfers feature data from the offline data source into the
+online store.
+
+Pipeline:
+
+Parquet Offline Data
+        |
+        v
+Materialization
+        |
+        v
+SQLite Online Store
+
+
+15. ONLINE FEATURE RETRIEVAL
+----------------------------
+
+Online features were retrieved using:
+
+get_online_features()
+
+A student was selected using the REG NUMBER entity key.
+
+The following features were retrieved:
+
+- Student Skill Level
+- Required Skill Level
+- Skill Gap
+- Industry Relevance Score
+- Learning Exposure Score
+- Project Experience
+
+
+16. FINAL PREDICTION
+--------------------
+
+The online features retrieved from Feast were passed to the trained
+Random Forest model.
+
+Pipeline:
+
+Online Feast Features
+        |
+        v
+Feature DataFrame
+        |
+        v
+Random Forest Model
+        |
+        v
+Predicted Required Skill Level
+
+A final prediction was generated for the selected student.
+
+
+17. COMPLETE MLOPS PIPELINE
+---------------------------
+
+Original Excel Dataset
+        |
+        v
+Data Loading
+        |
+        v
+Data Validation
+        |
+        v
+Feature Engineering
+        |
+        v
+Parquet Feature Dataset
+        |
+        v
+Feast FileSource
+        |
+        v
+Feast Entity
+        |
+        v
+Feast FeatureView
+        |
+        v
+feast apply
+        |
+        v
+Historical Feature Retrieval
+        |
+        v
+ML Model Training
+        |
+        v
+Model Evaluation
+        |
+        v
+Feature Materialization
+        |
+        v
+SQLite Online Store
+        |
+        v
+Online Feature Retrieval
+        |
+        v
+Final Prediction
+
+
+18. TECHNOLOGIES USED
+---------------------
+
+- Python
+- Google Colab
+- Pandas
+- PyArrow
+- Scikit-learn
+- Feast
+- Parquet
+- SQLite
+- GitHub
+
+
+19. PROJECT FILES
+-----------------
+
+Main project files:
+
+data/
+    skill_gap_features.parquet
+
+feature_store.yaml
+features.py
+__init__.py
+README.md
+requirements.txt
+MLOps_Feast_SkillGap.ipynb
+
+Generated Feast files:
+
+registry.db
+online_store.db
+
+
+20. FINAL OUTCOME
+-----------------
+
+The curriculum-industry skill-gap dataset was successfully converted into a
+Feast-based feature store.
+
+The project demonstrated:
+
+1. Feature engineering
+2. Feast entity creation
+3. Feast data source creation
+4. Feast FeatureView creation
+5. Feast registration using feast apply
+6. Historical feature retrieval
+7. Machine-learning model training
+8. Model evaluation
+9. Feature materialization
+10. Online feature retrieval
+11. Final prediction
+
+The complete pipeline demonstrates the use of a feature store for consistent
+feature retrieval during both machine-learning training and prediction.
